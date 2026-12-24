@@ -2,7 +2,7 @@
 return {
     require("luasnip").snippet(
         { trig = "date_today" },
-        { t(os.date("%B %d, %Y")) }
+        { f(function() return os.date("%B %d, %Y") end) }
     ),
 }
 

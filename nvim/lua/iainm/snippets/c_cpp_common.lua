@@ -6,12 +6,13 @@ local t = ls.text_node
 local i = ls.insert_node
 local f = ls.function_node
 
-local function guard_name(args, parent)
+-- Makes the include guard macro from the file name
+local function guard_name()
     local filename = vim.fn.expand('%:t:r')
     if filename == '' then
         filename = 'HEADER'
     end
-    return filename:upper() .. '_H'
+    return filename:upper():gsub('%W', '_') .. '_H'
 end
 
 return {

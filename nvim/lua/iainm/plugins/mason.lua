@@ -22,7 +22,7 @@ return {
     })
 
     mason_lspconfig.setup({
-      -- list of servers for mason to install
+      -- list of servers for mason to install. Installed servers are enabled automatically.
       ensure_installed = {
         "lua_ls",
         "pyright",
@@ -30,8 +30,6 @@ return {
         "matlab_ls",
         "clangd",
       },
-      -- auto-install configured servers (with lspconfig)
-      automatic_installation = true, -- not the same as ensure_installed
     })
 
   end,

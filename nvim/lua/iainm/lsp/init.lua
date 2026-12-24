@@ -1,21 +1,21 @@
-
-
--- Add any supported LSPs here to enable.
-vim.lsp.enable({
-    "lua_ls",
-    "pyright",
-    "ts_ls",
-    "matlab_ls",
-    "clangd",
-})
-
-
 -- Change the Diagnostic symbols in the sign column (gutter)
 local signs = { Error = " ", Warn = " ", Hint = "󰠠 ", Info = " " }
-for type, icon in pairs(signs) do
-    local hl = "DiagnosticSign" .. type
-    vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
-end
+vim.diagnostic.config({
+    signs = {
+        text = {
+            [vim.diagnostic.severity.ERROR] = signs.Error,
+            [vim.diagnostic.severity.WARN] = signs.Warn,
+            [vim.diagnostic.severity.HINT] = signs.Hint,
+            [vim.diagnostic.severity.INFO] = signs.Info,
+        },
+    },
+    jump = {
+        -- Show the diagnostic after a jump to it
+        on_jump = function(_, bufnr)
+            vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+        end,
+    },
+})
 
 -- LSP related keymappings
 
@@ -52,30 +52,30 @@ local lsp_attach = function(args)
     keymap.set("n", "<Leader>lgd", vim.lsp.buf.declaration, opts) -- go to declaration
 
     opts.desc = "Go to previous diagnostic"
-    keymap.set("n", "<leader>lgp", function() vim.diagnostic.jump({count=-1, float=true}) end, opts) -- jump to previous diagnostic in buffer
+    keymap.set("n", "<leader>lgp", function() vim.diagnostic.jump({count=-1}) end, opts) -- jump to previous diagnostic in buffer
 
     opts.desc = "Go to next diagnostic"
-    keymap.set("n", "<Leader>lgn", function() vim.diagnostic.jump({count=1, float=true}) end, opts) -- jump to next diagnostic in buffer
+    keymap.set("n", "<Leader>lgn", function() vim.diagnostic.jump({count=1}) end, opts) -- jump to next diagnostic in buffer
 
     opts.desc = "Show documentation at cursor"
     keymap.set("n", "<Leader>lk", vim.lsp.buf.hover, opts) -- show documentation for what is under cursor
 
     opts.desc = "Restart LSP"
-    keymap.set("n", "<leader>lr", ":LspRestart<CR>", opts) -- mapping to restart lsp if necessary
+    keymap.set("n", "<leader>lr", "<cmd>lsp restart<CR>", opts) -- mapping to restart lsp if necessary
 end
 
 vim.api.nvim_create_autocmd('LspAttach', {
     callback = lsp_attach,
 })
 
+-- Settings for all servers
+vim.lsp.config("*", {
+    capabilities = require("cmp_nvim_lsp").default_capabilities(),
+})
+
 -- Language specific LSP settings override
 
--- import cmp-nvim-lsp plugin
-local cmp_nvim_lsp = require("cmp_nvim_lsp")
-local cmp_capabilities = cmp_nvim_lsp.default_capabilities()
-
 vim.lsp.config("lua_ls", {
-    capabilities = cmp_capabilities,
     settings = {
         Lua = {
             diagnostics = {
@@ -94,18 +94,6 @@ vim.lsp.config("lua_ls", {
 })
 
 vim.lsp.config("pyright", {
-    capabilities = cmp_capabilities,
+    -- With pull diagnostics, overlapping requests can clear the results when a file opens
+    init_options = { disablePullDiagnostics = true },
 })
-
-vim.lsp.config("ts_ls", {
-    capabilities = cmp_capabilities,
-})
-
-vim.lsp.config("matlab_ls", {
-    capabilities = cmp_capabilities,
-})
-
-vim.lsp.config("clangd", {
-    capabilities = cmp_capabilities,
-})
-
